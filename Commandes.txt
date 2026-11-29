@@ -1,0 +1,38 @@
+python server.py
+python client.py --id agent1
+python client.py --host 192.168.1.10 --port 9000 --id agent2 --t 3
+
+
+| `--host`   | `127.0.0.1` | Adresse IP du serveur              |
+| `--port`   | `9000`      | Port TCP du serveur                |
+| `--id`     | `agent1`    | Identifiant de l'agent             |
+| `--t`      | `5`         | Intervalle entre REPORTs (sec)     |
+| `--udp`    | *(off)*     | Activer le mode UDP (port 9001)    |
+| `--attack` | *(off)*     | Simuler une attaque flood          |
+
+python server_udp.py
+python client.py --id agentUDP --udp
+
+python server.py
+
+python client.py --id agent1 --t 5
+
+python client.py --id agent2 --t 5
+python client.py --id agent3 --t 7
+
+python client.py --attack --id attacker --host 127.0.0.1
+
+Client → Serveur :
+  HELLO <agent_id> <hostname> <uuid>
+  REPORT <agent_id> <timestamp> <cpu_pct> <ram_mb>
+  BYE <agent_id>
+
+Serveur → Client :
+  OK
+  ERROR <message>
+
+- `agent_id` : sans espaces
+- `uuid` : UUID v4 valide (ex: `550e8400-e29b-41d4-a716-446655440000`)
+- `cpu_pct` : réel entre 0 et 100
+- `ram_mb` : réel ≥ 0
+- Un agent est considéré inactif si aucun REPORT n'est reçu dans `3 × T` secondes
